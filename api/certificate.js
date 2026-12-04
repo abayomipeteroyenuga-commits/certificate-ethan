@@ -337,8 +337,23 @@ async function issueCertificate(db, user, args) {
       );
       student = created.rows[0];
     }
-    const sequence = await client.query("SELECT nextval('public.certificate_number_seq')::bigint AS value");
-    const number = 'EDA-CERT-' + issueDate.slice(0, 4) + '-' + String(sequence.rows[0].value).padStart(6, '0');
+    const requestedNumber = String(args.p_certificate_number || '').trim().toUpperCase();
+    if (requestedNumber && !/^[A-Z0-9][A-Z0-9-]{2,63}$/.test(requestedNumber)) {
+      throw new HttpError(400, 'Custom certificate number must be 3–64 characters using letters, numbers and hyphens only.');
+    }
+    let number;
+    if (requestedNumber) {
+      await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [requestedNumber]);
+      const duplicate = await client.query(
+        'SELECT 1 FROM public.certificates WHERE upper(certificate_number) = $1 LIMIT 1',
+        [requestedNumber]
+      );
+      if (duplicate.rows.length) throw new HttpError(409, 'That certificate number is already in use. Choose a different number.');
+      number = requestedNumber;
+    } else {
+      const sequence = await client.query("SELECT nextval('public.certificate_number_seq')::bigint AS value");
+      number = 'EDA-CERT-' + issueDate.slice(0, 4) + '-' + String(sequence.rows[0].value).padStart(6, '0');
+    }
     const verificationToken = crypto.randomUUID();
     const inserted = await client.query(
       'INSERT INTO public.certificates (' +
@@ -365,7 +380,7 @@ async function issueCertificate(db, user, args) {
     await client.query(
       'INSERT INTO public.audit_logs (actor_user_id, action, details) VALUES ($1,$2,$3::jsonb)',
       [user.id, reissueFrom ? 'CERTIFICATE REISSUED' : 'CERTIFICATE ISSUED',
-        JSON.stringify({ certificate_id: cert.id, certificate_number: number, student_id: student.id, reissued_from: reissueFrom, previous_certificate_number: previousNumber, skills_count: skills.length, has_criteria: Boolean(args.p_criteria_narrative) })]
+        JSON.stringify({ certificate_id: cert.id, certificate_number: number, custom_number: Boolean(requestedNumber), student_id: student.id, reissued_from: reissueFrom, previous_certificate_number: previousNumber, skills_count: skills.length, has_criteria: Boolean(args.p_criteria_narrative) })]
     );
     await client.query('COMMIT');
     cert.students = { id: student.id, full_name: student.full_name, email: student.email, phone: student.phone };
