@@ -816,45 +816,39 @@ function buildCertificateMarkup(c) {
   const programme = c.programme_name || c.course_title || 'Professional Digital Skills Training';
   const recipientClass = recipient.length > 34 ? ' is-long' : recipient.length > 25 ? ' is-medium' : '';
   const programmeClass = String(programme).length > 48 ? ' is-long' : '';
-  const skills = Array.isArray(c.skills_tags) ? c.skills_tags.filter(Boolean).slice(0, 5) : [];
-  return `<div class="certificate-paper cert3-paper" id="certificate-paper">
-    <div class="cert3-corner cert3-corner-tl" aria-hidden="true"></div><div class="cert3-corner cert3-corner-tr" aria-hidden="true"></div><div class="cert3-corner cert3-corner-bl" aria-hidden="true"></div><div class="cert3-corner cert3-corner-br" aria-hidden="true"></div>
+  return `<div class="certificate-paper" id="certificate-paper">
+    <div class="cert-ornament" aria-hidden="true"><svg viewBox="0 0 320 390" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#d7ad50" stroke-width="1.4"><circle cx="205" cy="190" r="142"/><circle cx="205" cy="190" r="119" stroke-dasharray="3 7"/><circle cx="205" cy="190" r="93"/><path d="M205 12v356M27 190h356M79 64l252 252M79 316 331 64" opacity=".65"/><path d="M205 48c79 0 142 63 142 142s-63 142-142 142S63 269 63 190 126 48 205 48Z" stroke-dasharray="2 9"/></g><g fill="#d7ad50"><circle cx="205" cy="48" r="4"/><circle cx="347" cy="190" r="4"/><circle cx="205" cy="332" r="4"/><circle cx="63" cy="190" r="4"/><circle cx="105" cy="90" r="3"/><circle cx="305" cy="90" r="3"/><circle cx="105" cy="290" r="3"/><circle cx="305" cy="290" r="3"/></g><path d="M205 93 224 171 302 190 224 209 205 287 186 209 108 190 186 171Z" fill="#d7ad50" opacity=".12"/></svg></div>
     ${demo ? '<div class="cert-watermark is-demo" aria-hidden="true">DEMO ONLY</div>' : '<div class="cert-watermark" aria-hidden="true">ED</div>'}
-    <div class="cert3-inner">
-      <header class="cert3-header">
-        <div class="cert3-seal"><img src="/assets/certificate-seal.svg" alt="Ethan Digital Academy seal"></div>
-        <div class="cert3-brand"><img src="/assets/ethan-digital-academy-logo.png" alt="Ethan Digital Academy"><span>OFFICIAL CERTIFICATE OF ACHIEVEMENT</span></div>
-        <div class="cert3-number"><small>CERTIFICATE NO.</small><b>${esc(c.certificate_number || 'PENDING REGISTRY ID')}</b><span>OFFICIALLY REGISTERED</span></div>
+    <div class="cert-inner">
+      <header class="cert-header">
+        <div class="cert-brand"><img class="cert-logo" src="/assets/ethan-digital-academy-logo.png" alt="Ethan Digital Academy"><div class="cert-brand-caption"><b>OFFICIAL ACADEMY CREDENTIAL</b><span>PROFESSIONAL LEARNING · PRACTICAL EXCELLENCE</span></div></div>
+        <div class="cert-header-right"><img class="cert-seal-art" src="/assets/certificate-seal.svg" alt=""><div class="cert-id"><span>REGISTRY REFERENCE</span><b>${esc(c.certificate_number || 'PENDING REGISTRY ID')}</b><small>SCAN TO VERIFY AUTHENTICITY</small></div></div>
       </header>
-      <section class="cert3-heading">
-        <h1>CERTIFICATE</h1>
-        <div class="cert3-subtitle">OF ${esc(awardSubtitle.replace(/^OF\s+/i, ''))}</div>
-        <div class="cert3-rule"><span></span><i>✦</i><span></span></div>
-        <p>This is to certify that</p>
+      <section class="cert-heading">
+        <div class="cert-kicker">ETHAN DIGITAL ACADEMY · RECOGNITION OF LEARNING</div>
+        <h1 class="cert-title">CERTIFICATE</h1>
+        <div class="cert-award-label">${esc(awardSubtitle)}</div>
+        <div class="cert-title-rule"><span></span><i>✦</i><span></span></div>
       </section>
-      <section class="cert3-recipient">
+      <section class="cert-main">
+        <p class="cert-presented">THIS CERTIFICATE IS PROUDLY PRESENTED TO</p>
         <h2 class="cert-recipient${recipientClass}">${esc(recipient)}</h2>
-        <div class="cert3-name-rule"></div>
-        <p>has successfully completed the</p>
+        <p class="cert-completion">for successfully completing</p>
         <h3 class="cert-programme${programmeClass}">${esc(programme)}</h3>
-        <p class="cert3-description">${esc(c.remarks || 'and has demonstrated the knowledge, commitment and practical skills required to complete the programme.')}</p>
+        <p class="cert-note">${esc(c.remarks || 'in recognition of the knowledge, commitment and practical skills demonstrated throughout the programme.')}</p>
       </section>
-      <section class="cert3-achievements" aria-label="Certificate achievement details">
-        <div class="cert3-achievement"><span class="cert3-icon">✦</span><small>COURSE / SPECIALISATION</small><b>${esc(c.course_title || programme)}</b></div>
-        <div class="cert3-achievement"><span class="cert3-icon">◷</span><small>TRAINING DURATION</small><b>${esc(c.duration || '—')}</b></div>
-        <div class="cert3-achievement"><span class="cert3-icon">★</span><small>RESULT / ACHIEVEMENT</small><b>${esc(c.grade || 'Completed')}</b></div>
-        ${skills.length ? `<div class="cert3-skills"><small>SKILLS &amp; COMPETENCIES</small><b>${esc(skills.join(' · '))}</b></div>` : ''}
+      <section class="cert-details" aria-label="Programme details">
+        <div class="cert-detail"><span>COURSE / SPECIALISATION</span><b>${esc(c.course_title || programme)}</b></div>
+        <div class="cert-detail"><span>TRAINING DURATION</span><b>${esc(c.duration || '—')}</b></div>
+        <div class="cert-detail"><span>RESULT / ACHIEVEMENT</span><b>${esc(c.grade || 'Completed')}</b></div>
       </section>
-      <footer class="cert3-footer">
-        <div class="cert3-verification">
-          <div class="cert-qr" id="certificateQr" data-verify-url="${esc(verifyUrl)}"></div>
-          <div><b>SCAN TO VERIFY</b><span>Scan this QR code to confirm the authenticity and current status of this certificate.</span><small>${esc(c.certificate_number || '')}</small><a href="${esc(verifyUrl)}">${esc(verifyBase)}/?verify=…</a></div>
-        </div>
-        <div class="cert3-dates"><div><small>DATE COMPLETED</small><b>${fmtDate(c.date_completed)}</b></div><div><small>DATE ISSUED</small><b>${fmtDate(issued)}</b></div></div>
-        <div class="cert3-signature"><div class="cert3-signature-script">✍</div><div class="cert3-sign-line"></div><b>${esc(c.signatory_name || CFG.defaultSignatory || 'Mr. Abayomi Peter Oyenuga')}</b><span>${esc(c.signatory_title || CFG.defaultSignatoryTitle || 'Founder')} · Academy Director</span><small>Ethan Digital Academy</small></div>
+      ${(Array.isArray(c.skills_tags)&&c.skills_tags.length)?`<div class="cert-skill-strip"><span>SKILLS RECOGNISED</span><b>${esc(c.skills_tags.slice(0,6).join(' · '))}</b></div>`:''}
+      <footer class="cert-footer">
+        <div class="cert-signature"><div class="cert-sign-line"></div><b>${esc(c.signatory_name || CFG.defaultSignatory || 'Mr. Abayomi Peter Oyenuga')}</b><span>${esc(c.signatory_title || CFG.defaultSignatoryTitle || 'Founder')} · Ethan Digital Academy</span></div>
+        <div class="cert-dates"><div><span>DATE OF ISSUE</span><b>${fmtDate(issued)}</b></div><div><span>DATE COMPLETED</span><b>${fmtDate(c.date_completed)}</b></div></div>
+        <div class="cert-verify"><div class="cert-qr" id="certificateQr" data-verify-url="${esc(verifyUrl)}"></div><div class="cert-verify-copy"><b>VERIFY CREDENTIAL</b><span>Scan the QR code to check this certificate in the official registry.</span><small>${esc(c.certificate_number || '')}</small></div></div>
       </footer>
-      <div class="cert3-bottom"><div class="cert3-values"><span>▤ &nbsp; LEARN CONTINUOUSLY</span><i></i><span>✦ &nbsp; BUILD YOUR SKILLS</span><i></i><span>↗ &nbsp; GROW EVERY DAY</span><i></i><span>★ &nbsp; LEAD WITH IMPACT</span></div><div class="cert3-brand-foot"><b>LEARN. BUILD. GROW. LEAD.</b><span>A BRAND OF ${esc(CFG.issuerParent || 'ALLON-MAADIAH INTERNATIONAL LIMITED')} · RC ${esc(CFG.issuerRc || '1364788')}</span></div></div>
-      <div class="cert3-status">${demo ? 'DEMO PREVIEW · NOT VALID' : 'OFFICIAL REGISTRY RECORD · PUBLIC VERIFICATION ENABLED'}</div>
+      <div class="cert-footnote"><span>A BRAND OF ${esc(CFG.issuerParent || 'ALLON-MAADIAH INTERNATIONAL LIMITED')} · RC ${esc(CFG.issuerRc || '1364788')}</span><b>LEARN. BUILD. GROW. LEAD.</b><span>${demo ? 'DEMO PREVIEW · NOT VALID' : 'OFFICIAL REGISTRY RECORD'}</span></div>
     </div>
   </div>`;
 }
