@@ -51,11 +51,21 @@ function parseBody(req) {
 }
 
 function safeOrigin(req) {
-  const origin = req.headers.origin;
+  const origin = String(req.headers.origin || '');
   if (!origin) return;
   let parsed;
   try { parsed = new URL(origin); } catch { throw new HttpError(403, 'Request origin is not allowed.'); }
-  if (parsed.host.toLowerCase() !== String(req.headers.host || '').toLowerCase() || parsed.protocol !== 'https:') {
+  const allowedOrigins = new Set([
+    'https://certificate.ethandigitalacademy.org',
+    'https://ethan-certificate.onrender.com'
+  ]);
+  const requestHost = String(req.headers.host || '').split(':')[0].toLowerCase();
+  const forwardedHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim().split(':')[0].toLowerCase();
+  const originHost = parsed.hostname.toLowerCase();
+  const hostMatches = requestHost === originHost || forwardedHost === originHost;
+  const trustedCertificateProxy = origin === 'https://certificate.ethandigitalacademy.org'
+    && requestHost === 'ethan-certificate.onrender.com';
+  if (parsed.protocol !== 'https:' || !allowedOrigins.has(origin) || (!hostMatches && !trustedCertificateProxy)) {
     throw new HttpError(403, 'Request origin is not allowed.');
   }
 }
