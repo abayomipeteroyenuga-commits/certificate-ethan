@@ -399,6 +399,7 @@ function renderIssue() {
         <div class="form-grid">
           <div class="field"><label>Student full name <span class="req">*</span></label><input name="full_name" value="${esc(previous?recipientName(previous):'')}" required maxlength="140" placeholder="Enter the recipient's full name"></div>
           <div class="field"><label>Student email</label><input name="email" type="email" value="${esc(previous?recipientEmail(previous):'')}" maxlength="180" placeholder="student@example.com"><small>Optional. Used for student records, not shown on public verification.</small></div>
+          <div class="field"><label>Certificate number (optional)</label><input name="certificate_number" value="" maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9-]{2,63}" placeholder="Leave blank to generate automatically"><small>Enter your own unique ID, e.g. EDA-CERT-2026-008. Duplicate numbers are rejected.</small></div>
           <div class="field"><label>Phone number</label><input name="phone" value="${esc(previous?(previous.students?.phone||''):'')}" maxlength="40" placeholder="Optional contact number"></div>
           <div class="field"><label>Certificate title <span class="req">*</span></label><select name="award_title" required><option value="CERTIFICATE OF COMPLETION" ${previous?.award_title==='CERTIFICATE OF COMPLETION'?'selected':''}>Certificate of Completion</option><option value="CERTIFICATE OF ACHIEVEMENT" ${previous?.award_title==='CERTIFICATE OF ACHIEVEMENT'?'selected':''}>Certificate of Achievement</option><option value="PROFESSIONAL CERTIFICATE" ${previous?.award_title==='PROFESSIONAL CERTIFICATE'?'selected':''}>Professional Certificate</option><option value="CERTIFICATE OF PARTICIPATION" ${previous?.award_title==='CERTIFICATE OF PARTICIPATION'?'selected':''}>Certificate of Participation</option></select></div>
           <div class="field"><label>Programme name <span class="req">*</span></label><input name="programme_name" value="${esc(previous?.programme_name||'')}" required maxlength="180" placeholder="e.g. Professional Digital Skills Training"></div>
@@ -418,14 +419,14 @@ function renderIssue() {
           <div class="field"><label>Credential expiry date (optional)</label><input name="expiration_date" type="date" min="${todayISO()}" value="${esc(previous?.expiration_date && previous.expiration_date>=todayISO()?previous.expiration_date:'')}"><small>Leave blank for credentials that do not expire.</small></div>
           <div class="field full"><label>Evidence link (optional, authorised staff only)</label><input name="evidence_url" type="url" maxlength="500" value="${esc(previous?.evidence_url||'')}" placeholder="https://.../"><small>Visible to authorised registry staff only. Never returned by public verification.</small></div>
         </div>
-        <div class="helper-note" style="margin-top:16px">${previous?`<strong>Replacement record:</strong> this certificate will be linked to ${esc(previous.certificate_number)}. The previous record remains ${esc(statusLabel(effectiveStatus(previous)).toLowerCase())}.<br>`:''}<strong>Certificate ID:</strong> generated automatically when issued. Each official certificate receives a unique registry number and a QR code linked to the public verification page. Do not reuse certificate numbers.</div>
+        <div class="helper-note" style="margin-top:16px">${previous?`<strong>Replacement record:</strong> this certificate will be linked to ${esc(previous.certificate_number)}. The previous record remains ${esc(statusLabel(effectiveStatus(previous)).toLowerCase())}.<br>`:''}<strong>Certificate ID:</strong> enter your own unique number or leave it blank for automatic numbering. Every official record receives a unique verification token and QR code linked to public verification.</div>
         <div class="form-actions"><button class="btn btn-outline" type="reset">Clear form</button><button class="btn btn-primary" id="issue-submit" type="submit">Issue certificate <span>→</span></button></div>
       </form>
     </section>`;
 }
 
 const BULK_CERTIFICATE_COLUMNS = [
-  'full_name','email','phone','award_title','programme_name','course_title','duration',
+  'full_name','email','phone','certificate_number','award_title','programme_name','course_title','duration',
   'date_completed','date_issued','grade','signatory_name','signatory_title','remarks',
   'achievement_description','criteria_narrative','skills_tags','expiration_date','framework_alignment'
 ];
@@ -476,6 +477,7 @@ function createBulkRecord(row, rowNumber) {
   BULK_CERTIFICATE_COLUMNS.forEach(column => { data[column] = String(row[column] ?? '').trim(); });
   const errors = [];
   if (!data.full_name) errors.push('Full name is required.');
+  if (data.certificate_number && !/^[A-Za-z0-9][A-Za-z0-9-]{2,63}$/.test(data.certificate_number)) errors.push('Custom certificate number must be 3–64 characters using letters, numbers and hyphens only.');
   if (!data.programme_name) errors.push('Programme name is required.');
   if (!data.course_title) errors.push('Course title is required.');
   if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.push('Email address is invalid.');
@@ -693,7 +695,7 @@ async function handleIssueSubmit(event) {
   const form=new FormData(event.currentTarget);
   const payload={
     p_full_name:String(form.get('full_name')||'').trim(),p_email:String(form.get('email')||'').trim()||null,
-    p_phone:String(form.get('phone')||'').trim()||null,p_award_title:String(form.get('award_title')||'CERTIFICATE OF COMPLETION'),
+    p_phone:String(form.get('phone')||'').trim()||null,p_certificate_number:String(form.get('certificate_number')||'').trim()||null,p_award_title:String(form.get('award_title')||'CERTIFICATE OF COMPLETION'),
     p_programme_name:String(form.get('programme_name')||'').trim(),p_course_title:String(form.get('course_title')||'').trim(),
     p_duration:String(form.get('duration')||'').trim()||null,p_date_completed:String(form.get('date_completed')||todayISO()),
     p_date_issued:String(form.get('date_issued')||todayISO()),p_grade:String(form.get('grade')||'').trim()||null,
@@ -713,7 +715,8 @@ async function handleIssueSubmit(event) {
     let cert;
     if(state.mode==='demo') {
       const data=seedDemoStore();data.sequence=(data.sequence||1)+1;
-      const number=`DEMO-EDA-CERT-${new Date().getFullYear()}-${String(data.sequence).padStart(6,'0')}`;
+      const number=payload.p_certificate_number ? payload.p_certificate_number.toUpperCase() : `DEMO-EDA-CERT-${new Date().getFullYear()}-${String(data.sequence).padStart(6,'0')}`;
+      if(data.certificates.some(item=>String(item.certificate_number).toUpperCase()===number))throw new Error('That certificate number is already in use. Choose a different number.');
       const studentId=payload.p_email ? `demo-${payload.p_email.toLowerCase().replace(/[^a-z0-9]/g,'-')}` : `demo-student-${Date.now()}`;
       let student=data.students.find(s=>payload.p_email && s.email?.toLowerCase()===payload.p_email.toLowerCase());
       if(!student){student={id:studentId,full_name:payload.p_full_name,email:payload.p_email,phone:payload.p_phone,created_at:new Date().toISOString()};data.students.unshift(student)}else{student.full_name=payload.p_full_name;student.phone=payload.p_phone;}
