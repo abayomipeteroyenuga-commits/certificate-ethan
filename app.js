@@ -191,7 +191,7 @@ function renderLogin(errorMessage='') {
           <div class="eyebrow">ADMINISTRATOR ACCESS</div>
           <h2>Welcome back</h2>
           <p>Sign in to manage Ethan Digital Academy certificates. Public verification does not require an account.</p>
-          ${errorMessage && !/cannot read properties of null \\(reading ['"]session['"]\\)/i.test(String(errorMessage)) ? `<div class="helper-note" style="margin-bottom:14px;color:#9f2938">${esc(errorMessage)}</div>` : ''}
+          ${errorMessage && !/cannot read properties of null \(reading ['"]session['"]\)/i.test(String(errorMessage)) ? `<div class="helper-note" style="margin-bottom:14px;color:#9f2938">${esc(errorMessage)}</div>` : ''}
           ${HAS_BACKEND ? `
             <form id="login-form">
               <div class="field"><label for="login-email">Administrator email <span class="req">*</span></label><input id="login-email" name="email" type="email" autocomplete="username" required placeholder="admin@example.com"></div>
