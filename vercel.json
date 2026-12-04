@@ -1,4 +1,10 @@
 {
+  "rewrites": [
+    {
+      "source": "/api/certificate",
+      "destination": "https://ethan-certificate.onrender.com/api/certificate"
+    }
+  ],
   "headers": [
     {
       "source": "/",
