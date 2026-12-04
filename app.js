@@ -494,7 +494,7 @@ function createBulkRecord(row, rowNumber) {
   const award = (data.award_title || 'CERTIFICATE OF COMPLETION').toUpperCase();
   if (!allowedAwards.includes(award)) errors.push('Choose a supported certificate title.');
   const payload = {
-    p_full_name:data.full_name, p_email:data.email || null, p_phone:data.phone || null, p_award_title:award,
+    p_full_name:data.full_name, p_certificate_number:data.certificate_number || null, p_email:data.email || null, p_phone:data.phone || null, p_award_title:award,
     p_programme_name:data.programme_name, p_course_title:data.course_title, p_duration:data.duration || null,
     p_date_completed:data.date_completed, p_date_issued:issueDate, p_grade:data.grade || null,
     p_remarks:data.remarks || null, p_signatory_name:data.signatory_name || CFG.defaultSignatory || 'Mr. Abayomi Peter Oyenuga',
