@@ -17,26 +17,20 @@
     <div class="boot-screen"><div class="boot-mark">ED</div><div class="boot-title">ETHAN CERTIFICATE</div><div class="boot-sub">Preparing secure certificate services…</div></div>
   </div>
   <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
-  <script src="/config.js?v=20261204-api-proxy-session-safe-2"></script>
-  <script type="module" src="/app.js?v=20261204-api-proxy-session-safe-2"></script>
+  <script src="/config.js?v=20261204-session-hotfix-3"></script>
+  <script type="module" src="/app.js?v=20261204-session-hotfix-3"></script>
   <script>
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      let refreshingForWorkerUpdate = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (refreshingForWorkerUpdate) return;
-        refreshingForWorkerUpdate = true;
-        window.location.reload();
-      });
+    // Remove legacy service workers and cached app shells so production fixes load immediately.
+    if ('serviceWorker' in navigator) {
       window.addEventListener('load', async () => {
         try {
-          const registration = await navigator.serviceWorker.register(
-            '/sw.js?v=20261204-api-proxy-session-safe-2',
-            { updateViaCache: 'none' }
-          );
-          await registration.update();
-        } catch (_) {
-          // The certificate registry remains usable if offline app installation is unavailable.
-        }
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(registrations.map(registration => registration.unregister()));
+        } catch (_) {}
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(key => caches.delete(key)));
+        } catch (_) {}
       });
     }
   </script>
